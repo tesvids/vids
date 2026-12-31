@@ -185,42 +185,11 @@
       }
     }
 
-    .center-play-button {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      z-index: 5;
-      display: grid;
-      place-items: center;
-      width: 74px;
-      height: 74px;
-      padding: 0;
-      color: #111;
-      background: #fff;
-      border: 0;
-      border-radius: 50%;
-      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.35);
-      cursor: pointer;
-      pointer-events: auto !important;
-      transform: translate(-50%, -50%);
-      transition: background 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .center-play-button:hover {
-      background: rgba(255, 255, 255, 0.88);
-      transform: translate(-50%, -50%) scale(1.04);
-    }
-
-    .center-play-button svg {
-      width: 42px;
-      height: 42px;
-      margin-left: 6px;
-      fill: currentColor;
-      overflow: visible;
-    }
-
+    /* Sembunyikan tombol play kustom agar tidak menumpuk dengan kontrol bawaan browser */
+    #centerPlayButton,
+    .center-play-button,
     .center-play-button.is-hidden {
-      display: none;
+      display: none !important;
     }
 
     .watch-details {
@@ -474,17 +443,6 @@
         border-radius: 8px;
       }
 
-      .center-play-button {
-        width: 62px;
-        height: 62px;
-      }
-
-      .center-play-button svg {
-        width: 36px;
-        height: 36px;
-        margin-left: 5px;
-      }
-
       #videoTitle {
         font-size: 20px;
         line-height: 1.35;
@@ -521,8 +479,7 @@
       .related-card,
       .side-card,
       .related-thumb,
-      .side-thumb,
-      .center-play-button {
+      .side-thumb {
         transition: none;
       }
     }
@@ -563,6 +520,7 @@
             type="button"
             aria-label="Play video"
             title="Play video"
+            hidden
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M7 4.5 20 12 7 19.5Z"></path>
@@ -756,7 +714,6 @@
   <script>
     (() => {
       const player = document.getElementById("videoPlayer");
-      const playButton = document.getElementById("centerPlayButton");
       const loading = document.getElementById("playerLoading");
       if (!player) return;
 
@@ -767,41 +724,11 @@
         loading.style.display = "none";
       }
 
-      function updatePlayButton() {
-        if (!playButton) return;
-        const shouldHide = !player.paused || player.ended;
-        playButton.classList.toggle("is-hidden", shouldHide);
-        const label = player.paused ? "Play video" : "Pause video";
-        playButton.setAttribute("aria-label", label);
-        playButton.title = label;
-      }
-
-      async function togglePlayback() {
-        hideLoading();
-        try {
-          if (player.paused) {
-            await player.play();
-          } else {
-            player.pause();
-          }
-        } catch (error) {
-          console.error("Gagal memutar video:", error);
-        }
-        updatePlayButton();
-      }
-
-      if (playButton) playButton.addEventListener("click", togglePlayback);
-
       ["loadedmetadata", "loadeddata", "canplay", "play", "playing"].forEach(eventName => {
         player.addEventListener(eventName, hideLoading);
       });
 
-      ["play", "playing", "pause", "ended"].forEach(eventName => {
-        player.addEventListener(eventName, updatePlayButton);
-      });
-
       player.addEventListener("error", hideLoading);
-      updatePlayButton();
     })();
   </script>
 
