@@ -151,10 +151,18 @@
 /* Single play control: centered overlay only */
 .custom-controls .play-toggle { display: none !important; }
 
-/* ===== FINAL FIX: keep homepage thumbnails and player video aligned to top ===== */
+/* ===== FINAL FIX: landscape cover, portrait contain ===== */
 .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover !important;
+    object-position: center !important;
+}
+
+.thumb img.is-portrait {
     object-fit: contain !important;
-    object-position: center top !important;
+    object-position: center !important;
+    background: #000;
 }
 
 .player-frame video {
