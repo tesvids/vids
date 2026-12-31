@@ -161,6 +161,7 @@
       transition: opacity 0.2s ease, visibility 0.2s ease;
     }
 
+    .player-loading.hide,
     .player-loading.hidden,
     .player-loading.is-hidden,
     .player-loading[hidden] {
@@ -189,28 +190,20 @@
       top: 50%;
       left: 50%;
       z-index: 5;
-
       display: grid;
       place-items: center;
-
       width: 74px;
       height: 74px;
       padding: 0;
-
       color: #111;
       background: #fff;
       border: 0;
       border-radius: 50%;
-
       box-shadow: 0 3px 14px rgba(0, 0, 0, 0.35);
       cursor: pointer;
       pointer-events: auto !important;
-
       transform: translate(-50%, -50%);
-      transition:
-        background 0.2s ease,
-        opacity 0.2s ease,
-        transform 0.2s ease;
+      transition: background 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
     }
 
     .center-play-button:hover {
@@ -281,34 +274,9 @@
       font-size: 12px;
     }
 
+    /* Sembunyikan 3 tombol (Like, Share, Copy Link) tanpa menghapus elemennya */
     .video-toolbar {
       display: none !important;
-    }
-
-    .tool-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      min-height: 40px;
-      padding: 9px 15px;
-      color: var(--bv-text);
-      background: var(--bv-surface);
-      border: 1px solid var(--bv-border);
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .tool-btn:hover {
-      background: var(--bv-surface-hover);
-      border-color: #424653;
-    }
-
-    #likeBtn.liked,
-    #likeBtn.active {
-      color: #fb7185;
-      border-color: #6f3040;
     }
 
     .ad-slot {
@@ -541,4 +509,314 @@
 
       .footer {
         width: calc(100% - 28px);
-        font-size
+        font-size: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spinner {
+        animation-duration: 1.5s;
+      }
+
+      .related-card,
+      .side-card,
+      .related-thumb,
+      .side-thumb,
+      .center-play-button {
+        transition: none;
+      }
+    }
+  </style>
+
+  <script>(function(s){s.dataset.zone='12536750',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+</head>
+
+<body>
+  <div class="site-shell">
+
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Blackvids home">
+        <span class="brand-mark" id="brandMark">▷</span>
+        <span id="brandName">Blackvids</span>
+      </a>
+
+      <a class="back-link" href="index.html">← Browse videos</a>
+    </header>
+
+    <main class="watch-main watch-page">
+      <section class="player-section" aria-label="Video player">
+
+        <div class="player-frame player-box" id="playerFrame">
+          <video
+            id="videoPlayer"
+            referrerpolicy="no-referrer"
+            playsinline
+            controls
+            controlsList="nodownload noplaybackrate"
+            preload="metadata"
+            poster=""
+          ></video>
+
+          <button
+            id="centerPlayButton"
+            class="center-play-button"
+            type="button"
+            aria-label="Play video"
+            title="Play video"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 4.5 20 12 7 19.5Z"></path>
+            </svg>
+          </button>
+
+          <div id="playerLoading" class="player-loading">
+            <div class="spinner"></div>
+          </div>
+        </div>
+
+        <section class="watch-details video-info">
+          <h1 id="videoTitle">Loading…</h1>
+          <p id="videoViews" class="watch-description" hidden></p>
+          <div id="videoCategories" class="video-categories" aria-label="Video categories"></div>
+        </section>
+
+        <div class="video-toolbar" aria-hidden="true">
+          <button id="likeBtn" class="tool-btn" type="button" tabindex="-1">
+            <span aria-hidden="true">❤️</span>
+            <span id="likeCount">0</span>
+          </button>
+
+          <button id="shareBtn" class="tool-btn" type="button" tabindex="-1">Share</button>
+          <button id="copyBtn" class="tool-btn" type="button" tabindex="-1">Copy Link</button>
+        </div>
+
+        <div class="ad-slot" id="watchAd" hidden>
+          <a href="#" target="_blank" rel="sponsored noopener">
+            <span>Advertisement</span>
+          </a>
+        </div>
+
+        <section class="related-section" aria-labelledby="relatedHeading">
+          <h2 id="relatedHeading" class="section-heading related-heading">More Videos</h2>
+          <div id="relatedVideos" class="video-grid related-grid"></div>
+        </section>
+      </section>
+
+      <aside class="sidebar-section" aria-labelledby="moreHeading" hidden>
+        <h2 id="moreHeading" class="section-heading sidebar-heading">More Videos</h2>
+        <div id="sidebarVideos" class="video-grid related-grid sidebar-list"></div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span id="footerBrand">Blackvids</span>
+      <span>© <span id="year"></span> All rights reserved.</span>
+    </footer>
+  </div>
+
+  <template id="sidebarTemplate">
+    <a class="side-card">
+      <div class="side-thumb-box">
+        <img class="side-thumb" loading="lazy" alt="">
+        <span class="side-duration"></span>
+      </div>
+      <div class="side-meta">
+        <div class="side-title"></div>
+        <div class="side-views"></div>
+      </div>
+    </a>
+  </template>
+
+  <template id="relatedTemplate">
+    <a class="related-card">
+      <div class="related-thumb-box">
+        <img class="related-thumb" loading="lazy" alt="">
+        <span class="related-duration"></span>
+      </div>
+      <div class="related-meta">
+        <div class="related-title"></div>
+        <div class="related-views"></div>
+      </div>
+    </a>
+  </template>
+
+  <script src="assets/js/encoder.js"></script>
+  <script src="assets/js/loader.min.js"></script>
+  <script src="assets/js/watch.js"></script>
+
+  <script>
+    (() => {
+      const containers = [
+        document.getElementById("relatedVideos"),
+        document.getElementById("sidebarVideos")
+      ].filter(Boolean);
+
+      if (!containers.length) return;
+
+      function syncThumbFit(img) {
+        if (!img || !img.naturalWidth || !img.naturalHeight) return;
+        img.classList.toggle("is-portrait", img.naturalHeight > img.naturalWidth);
+      }
+
+      function scanThumbs(root) {
+        root.querySelectorAll("img").forEach(img => {
+          if (img.complete) {
+            syncThumbFit(img);
+          } else {
+            img.addEventListener("load", () => syncThumbFit(img), { once: true });
+          }
+        });
+      }
+
+      containers.forEach(root => {
+        new MutationObserver(() => scanThumbs(root)).observe(root, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["src"]
+        });
+        scanThumbs(root);
+      });
+    })();
+  </script>
+
+  <script>
+    (async () => {
+      const fallbackTitle = "Blackvids";
+      const params = new URLSearchParams(window.location.search);
+      const videoId = params.get("id");
+      if (!videoId) return;
+
+      try {
+        const response = await fetch("assets/data/videos.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("Gagal memuat database video");
+        const data = await response.json();
+        const videos = Array.isArray(data.videos) ? data.videos : [];
+        const video = videos.find(item => item && item.id === videoId);
+        if (!video || !video.title) {
+          document.title = fallbackTitle;
+          return;
+        }
+
+        const pageTitle = `${video.title} | Blackvids`;
+        document.title = pageTitle;
+
+        let description = document.querySelector('meta[name="description"]');
+        if (!description) {
+          description = document.createElement("meta");
+          description.name = "description";
+          document.head.appendChild(description);
+        }
+        description.content = `Watch ${video.title} on Blackvids.`;
+
+        const ogTitle = document.querySelector('meta[property="og:title"]') || (() => {
+          const meta = document.createElement("meta");
+          meta.setAttribute("property", "og:title");
+          document.head.appendChild(meta);
+          return meta;
+        })();
+        ogTitle.content = pageTitle;
+
+        const ogDescription = document.querySelector('meta[property="og:description"]') || (() => {
+          const meta = document.createElement("meta");
+          meta.setAttribute("property", "og:description");
+          document.head.appendChild(meta);
+          return meta;
+        })();
+        ogDescription.content = description.content;
+      } catch (error) {
+        console.warn("Judul video tidak dapat dimuat:", error);
+        document.title = fallbackTitle;
+      }
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const player = document.getElementById("videoPlayer");
+      const playButton = document.getElementById("centerPlayButton");
+      const loading = document.getElementById("playerLoading");
+      if (!player) return;
+
+      function hideLoading() {
+        if (!loading) return;
+        loading.classList.add("is-hidden");
+        loading.hidden = true;
+        loading.style.display = "none";
+      }
+
+      function updatePlayButton() {
+        if (!playButton) return;
+        const shouldHide = !player.paused || player.ended;
+        playButton.classList.toggle("is-hidden", shouldHide);
+        const label = player.paused ? "Play video" : "Pause video";
+        playButton.setAttribute("aria-label", label);
+        playButton.title = label;
+      }
+
+      async function togglePlayback() {
+        hideLoading();
+        try {
+          if (player.paused) {
+            await player.play();
+          } else {
+            player.pause();
+          }
+        } catch (error) {
+          console.error("Gagal memutar video:", error);
+        }
+        updatePlayButton();
+      }
+
+      if (playButton) playButton.addEventListener("click", togglePlayback);
+
+      ["loadedmetadata", "loadeddata", "canplay", "play", "playing"].forEach(eventName => {
+        player.addEventListener(eventName, hideLoading);
+      });
+
+      ["play", "playing", "pause", "ended"].forEach(eventName => {
+        player.addEventListener(eventName, updatePlayButton);
+      });
+
+      player.addEventListener("error", hideLoading);
+      updatePlayButton();
+    })();
+  </script>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+
+  <script type="text/javascript">
+    var _Hasync = _Hasync || [];
+    _Hasync.push(["Histats.start", "1,4425861,4,0,0,0,00010000"]);
+    _Hasync.push(["Histats.fasi", "1"]);
+    _Hasync.push(["Histats.track_hits", ""]);
+    (function() {
+      var hs = document.createElement("script");
+      hs.type = "text/javascript";
+      hs.async = true;
+      hs.src = "//s10.histats.com/js15_as.js";
+      (document.getElementsByTagName("head")[0] || document.getElementsByTagName("body")[0]).appendChild(hs);
+    })();
+  </script>
+
+  <noscript>
+    <a href="/" target="_blank">
+      <img src="//sstatic1.histats.com/0.gif?4425861&101" alt="" border="0">
+    </a>
+  </noscript>
+
+  <script>
+    document.addEventListener("contextmenu", function(event) {
+      event.preventDefault();
+    });
+    document.addEventListener("keydown", function(event) {
+      const key = (event.key || "").toLowerCase();
+      if (event.ctrlKey && key === "u") {
+        event.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
