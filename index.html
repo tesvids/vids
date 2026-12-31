@@ -285,6 +285,10 @@
       object-position: center;
     }
 
+    #videoGrid .video-card .thumb-box .thumb.is-portrait {
+      object-fit: contain !important;
+    }
+
     #videoGrid .video-card .thumb-box .duration {
       position: absolute;
       right: 8px;
@@ -569,6 +573,36 @@ main,
 
   <script src="assets/js/search.js"></script>
   <script src="assets/js/app.js"></script>
+
+  <script>
+    (() => {
+      const grid = document.getElementById("videoGrid");
+      if (!grid) return;
+
+      function syncThumbFit(img) {
+        if (!img || !img.naturalWidth || !img.naturalHeight) return;
+        const isPortrait = img.naturalHeight > img.naturalWidth;
+        img.classList.toggle("is-portrait", isPortrait);
+      }
+
+      function scanThumbs() {
+        grid.querySelectorAll("img.thumb").forEach(img => {
+          if (img.complete) {
+            syncThumbFit(img);
+          } else {
+            img.addEventListener("load", () => syncThumbFit(img), { once: true });
+          }
+        });
+      }
+
+      new MutationObserver(scanThumbs).observe(grid, {
+        childList: true,
+        subtree: true
+      });
+
+      scanThumbs();
+    })();
+  </script>
 
   <script>
     (() => {
@@ -907,32 +941,3 @@ main,
       (
         document.getElementsByTagName("head")[0] ||
         document.getElementsByTagName("body")[0]
-      ).appendChild(hs);
-    })();
-  </script>
-
-  <noscript>
-    <a href="/" target="_blank">
-      <img
-        src="//sstatic1.histats.com/0.gif?4665144&101"
-        alt="invisible hit counter"
-        border="0">
-    </a>
-  </noscript>
-
-  <script>
-    document.addEventListener("contextmenu", event => {
-      event.preventDefault();
-    });
-
-    document.addEventListener("keydown", event => {
-      const key = (event.key || "").toLowerCase();
-
-      if (event.ctrlKey && key === "u") {
-        event.preventDefault();
-      }
-    });
-  </script>
-
-</body>
-</html>
