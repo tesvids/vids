@@ -827,11 +827,8 @@ main,
         prevButton.disabled = currentPage <= 1;
         nextButton.disabled = currentPage >= totalPages;
 
-        pageInfo.textContent = cards.length
-          ? "Page " + currentPage +
-            " of " + totalPages +
-            " · " + cards.length + " videos"
-          : "Page 1";
+        pageInfo.textContent =
+  "Page " + currentPage + " of " + totalPages;
 
         if (emptyState) {
           emptyState.hidden =
