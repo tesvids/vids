@@ -1,0 +1,1 @@
+window.HYLOOKS_CMS_API = "https://buddiefun.celosiarae26.workers.dev";

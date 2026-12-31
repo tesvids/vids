@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+
+  <meta
+    name="google-site-verification"
+    content="vLCxY3nfZbpWzTAyKnJv02fp0-FhJ9XShOXT-TfBs10"
+  >
+
+  <title>Blackvids</title>
+
+  <link rel="icon" href="assets/icon/favicon.png" type="image/png+xml">
+
+  <meta
+    name="description"
+    content="Watch hand-picked videos on Blackvids."
+  >
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#101116">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <style>
+    :root {
+      --bv-bg: #101116;
+      --bv-surface: #171920;
+      --bv-surface-hover: #20232c;
+      --bv-border: #2a2d37;
+      --bv-text: #f5f5f7;
+      --bv-muted: #9ca1ae;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: dark;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--bv-text);
+      background: var(--bv-bg);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body,
+    a,
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .site-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      width: 100%;
+      min-height: 68px;
+      padding: 16px 28px;
+      background: #101116;
+      border-bottom: 1px solid var(--bv-border);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--bv-text);
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+    }
+
+    .brand-mark {
+      color: var(--bv-text);
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .back-link {
+      color: var(--bv-muted);
+      font-size: 14px;
+      transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+      color: var(--bv-text);
+    }
+
+    .watch-main {
+      width: min(1120px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    .player-section {
+      min-width: 0;
+    }
+
+    .player-frame,
+    .player-box {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 1px solid var(--bv-border);
+      border-radius: 12px;
+    }
+
+    #videoPlayer {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      object-fit: contain;
+      pointer-events: auto !important;
+    }
+
+    #playerLoading {
+      pointer-events: none !important;
+    }
+
+    .player-loading {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      background: #08090c;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .player-loading.hidden,
+    .player-loading.is-hidden,
+    .player-loading[hidden] {
+      display: none !important;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 3px solid rgba(255, 255, 255, 0.18);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: bv-spin 0.8s linear infinite;
+    }
+
+    @keyframes bv-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .center-play-button {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 5;
+
+      display: grid;
+      place-items: center;
+
+      width: 74px;
+      height: 74px;
+      padding: 0;
+
+      color: #111;
+      background: #fff;
+      border: 0;
+      border-radius: 50%;
+
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      pointer-events: auto !important;
+
+      transform: translate(-50%, -50%);
+      transition:
+        background 0.2s ease,
+        opacity 0.2s ease,
+        transform 0.2s ease;
+    }
+
+    .center-play-button:hover {
+      background: rgba(255, 255, 255, 0.88);
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .center-play-button svg {
+      width: 42px;
+      height: 42px;
+      margin-left: 6px;
+      fill: currentColor;
+      overflow: visible;
+    }
+
+    .center-play-button.is-hidden {
+      display: none;
+    }
+
+    .watch-details {
+      padding: 22px 0 0;
+      text-align: left;
+    }
+
+    #videoTitle {
+      width: 100%;
+      margin: 0;
+      color: var(--bv-text);
+      font-size: clamp(20px, 2vw, 24px);
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    .watch-description {
+      margin: 10px 0 0;
+      color: var(--bv-muted);
+      font-size: 14px;
+    }
+
+    #videoViews {
+      display: none !important;
+      margin: 0;
+    }
+
+    .video-categories {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .video-categories:empty {
+      display: none;
+    }
+
+    .video-categories a,
+    .video-categories span {
+      display: inline-block;
+      padding: 5px 10px;
+      color: var(--bv-muted);
+      background: var(--bv-surface);
+      border: 1px solid var(--bv-border);
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .video-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--bv-border);
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 9px 15px;
+      color: var(--bv-text);
+      background: var(--bv-surface);
+      border: 1px solid var(--bv-border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--bv-surface-hover);
+      border-color: #424653;
+    }
+
+    #likeBtn.liked,
+    #likeBtn.active {
+      color: #fb7185;
+      border-color: #6f3040;
+    }
+
+    .ad-slot {
+      margin: 26px 0;
+    }
+
+    .ad-slot a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 90px;
+      padding: 18px;
+      color: var(--bv-muted);
+      background: var(--bv-surface);
+      border: 1px dashed #383c48;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .related-section,
+    .sidebar-section {
+      margin-top: 30px;
+    }
+
+    .section-heading,
+    .related-heading,
+    .sidebar-heading {
+      margin: 0 0 16px;
+      color: var(--bv-text);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: left;
+    }
+
+    .video-grid,
+    .related-grid,
+    .sidebar-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px 16px;
+    }
+
+    #relatedVideos > .related-card:nth-child(n + 13) {
+      display: none !important;
+    }
+
+    .related-card,
+    .side-card {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      color: var(--bv-text);
+      background: var(--bv-surface);
+      border: 1px solid var(--bv-border);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .related-card:hover,
+    .side-card:hover {
+      border-color: #484d5b;
+      transform: translateY(-2px);
+    }
+
+    .related-thumb-box,
+    .side-thumb-box {
+      position: relative;
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      background: #22252d;
+    }
+
+    .related-thumb,
+    .side-thumb {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.25s ease;
+    }
+
+    .related-card:hover .related-thumb,
+    .side-card:hover .side-thumb {
+      transform: scale(1.025);
+    }
+
+    .related-duration,
+    .side-duration {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      padding: 2px 5px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.82);
+      border-radius: 4px;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .related-duration:empty,
+    .side-duration:empty {
+      display: none;
+    }
+
+    .related-meta,
+    .side-meta {
+      padding: 11px 12px 13px;
+    }
+
+    .related-title,
+    .side-title {
+      display: -webkit-box;
+      overflow: hidden;
+      color: var(--bv-text);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .related-views,
+    .side-views {
+      margin-top: 5px;
+      color: var(--bv-muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      width: min(1120px, calc(100% - 36px));
+      margin: auto auto 0;
+      padding: 24px 0;
+      color: var(--bv-muted);
+      border-top: 1px solid var(--bv-border);
+      font-size: 13px;
+    }
+
+    #footerBrand {
+      color: var(--bv-text);
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .video-grid,
+      .related-grid,
+      .sidebar-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        min-height: 60px;
+        padding: 12px 16px;
+      }
+
+      .brand {
+        font-size: 20px;
+      }
+
+      .brand-mark {
+        font-size: 26px;
+      }
+
+      .back-link {
+        font-size: 13px;
+      }
+
+      .watch-main {
+        width: calc(100% - 20px);
+        padding-top: 14px;
+      }
+
+      .player-frame,
+      .player-box {
+        border-radius: 8px;
+      }
+
+      .center-play-button {
+        width: 62px;
+        height: 62px;
+      }
+
+      .center-play-button svg {
+        width: 36px;
+        height: 36px;
+        margin-left: 5px;
+      }
+
+      #videoTitle {
+        font-size: 20px;
+        line-height: 1.35;
+      }
+
+      .video-grid,
+      .related-grid,
+      .sidebar-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 10px;
+      }
+
+      .related-meta,
+      .side-meta {
+        padding: 9px 9px 11px;
+      }
+
+      .related-title,
+      .side-title {
+        font-size: 13px;
+      }
+
+      .footer {
+        width: calc(100% - 28px);
+        font-size: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spinner {
+        animation-duration: 1.5s;
+      }
+
+      .related-card,
+      .side-card,
+      .related-thumb,
+      .side-thumb,
+      .center-play-button {
+        transition: none;
+      }
+    }
+  </style>
+
+  <script>
+    (function(s) {
+      s.dataset.zone = "11945257";
+      s.src = "https://al5sm.com/tag.min.js";
+    })(
+      [document.documentElement, document.body]
+        .filter(Boolean)
+        .pop()
+        .appendChild(document.createElement("script"))
+    );
+  </script>
+</head>
+
+<body>
+  <div class="site-shell">
+
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Blackvids home">
+        <span class="brand-mark" id="brandMark">▷</span>
+        <span id="brandName">Blackvids</span>
+      </a>
+
+      <a class="back-link" href="index.html">← Browse videos</a>
+    </header>
+
+    <main class="watch-main watch-page">
+      <section class="player-section" aria-label="Video player">
+
+        <div class="player-frame player-box" id="playerFrame">
+          <video
+            id="videoPlayer"
+            referrerpolicy="no-referrer"
+            playsinline
+            controls
+            controlsList="nodownload noplaybackrate"
+            preload="metadata"
+            poster=""
+          ></video>
+
+          <button
+            id="centerPlayButton"
+            class="center-play-button"
+            type="button"
+            aria-label="Play video"
+            title="Play video"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 4.5 20 12 7 19.5Z"></path>
+            </svg>
+          </button>
+
+          <div id="playerLoading" class="player-loading">
+            <div class="spinner"></div>
+          </div>
+        </div>
+
+        <section class="watch-details video-info">
+          <h1 id="videoTitle">Loading…</h1>
+
+          <p
+            id="videoViews"
+            class="watch-description"
+            hidden
+          ></p>
+
+          <div
+            id="videoCategories"
+            class="video-categories"
+            aria-label="Video categories"
+          ></div>
+        </section>
+
+        <div class="video-toolbar">
+          <button id="likeBtn" class="tool-btn" type="button">
+            <span aria-hidden="true">❤️</span>
+            <span id="likeCount">0</span>
+          </button>
+
+          <button id="shareBtn" class="tool-btn" type="button">
+            Share
+          </button>
+
+          <button id="copyBtn" class="tool-btn" type="button">
+            Copy Link
+          </button>
+        </div>
+
+        <div class="ad-slot" id="watchAd" hidden>
+          <a href="#" target="_blank" rel="sponsored noopener">
+            <span>Advertisement</span>
+          </a>
+        </div>
+
+        <section
+          class="related-section"
+          aria-labelledby="relatedHeading"
+        >
+          <h2
+            id="relatedHeading"
+            class="section-heading related-heading"
+          >
+            More Videos
+          </h2>
+
+          <div
+            id="relatedVideos"
+            class="video-grid related-grid"
+          ></div>
+        </section>
+      </section>
+
+      <aside
+        class="sidebar-section"
+        aria-labelledby="moreHeading"
+        hidden
+      >
+        <h2
+          id="moreHeading"
+          class="section-heading sidebar-heading"
+        >
+          More Videos
+        </h2>
+
+        <div
+          id="sidebarVideos"
+          class="video-grid related-grid sidebar-list"
+        ></div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span id="footerBrand">Blackvids</span>
+      <span>
+        © <span id="year"></span> All rights reserved.
+      </span>
+    </footer>
+  </div>
+
+  <template id="sidebarTemplate">
+    <a class="side-card">
+      <div class="side-thumb-box">
+        <img class="side-thumb" loading="lazy" alt="">
+        <span class="side-duration"></span>
+      </div>
+
+      <div class="side-meta">
+        <div class="side-title"></div>
+        <div class="side-views"></div>
+      </div>
+    </a>
+  </template>
+
+  <template id="relatedTemplate">
+    <a class="related-card">
+      <div class="related-thumb-box">
+        <img class="related-thumb" loading="lazy" alt="">
+        <span class="related-duration"></span>
+      </div>
+
+      <div class="related-meta">
+        <div class="related-title"></div>
+        <div class="related-views"></div>
+      </div>
+    </a>
+  </template>
+
+  <script src="assets/js/encoder.js"></script>
+  <script src="assets/js/loader.min.js"></script>
+  <script src="assets/js/watch.js"></script>
+
+  <script>
+    (async () => {
+      const fallbackTitle = "Blackvids";
+      const params = new URLSearchParams(window.location.search);
+      const videoId = params.get("id");
+
+      if (!videoId) return;
+
+      try {
+        const response = await fetch(
+          "assets/data/videos.json",
+          { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+          throw new Error("Gagal memuat database video");
+        }
+
+        const data = await response.json();
+        const videos = Array.isArray(data.videos) ? data.videos : [];
+        const video = videos.find(
+          item => item && item.id === videoId
+        );
+
+        if (!video || !video.title) {
+          document.title = fallbackTitle;
+          return;
+        }
+
+        const pageTitle = `${video.title} | Blackvids`;
+        document.title = pageTitle;
+
+        let description =
+          document.querySelector('meta[name="description"]');
+
+        if (!description) {
+          description = document.createElement("meta");
+          description.name = "description";
+          document.head.appendChild(description);
+        }
+
+        description.content =
+          `Watch ${video.title} on Blackvids.`;
+
+        const ogTitle =
+          document.querySelector('meta[property="og:title"]') ||
+          (() => {
+            const meta = document.createElement("meta");
+            meta.setAttribute("property", "og:title");
+            document.head.appendChild(meta);
+            return meta;
+          })();
+
+        ogTitle.content = pageTitle;
+
+        const ogDescription =
+          document.querySelector('meta[property="og:description"]') ||
+          (() => {
+            const meta = document.createElement("meta");
+            meta.setAttribute("property", "og:description");
+            document.head.appendChild(meta);
+            return meta;
+          })();
+
+        ogDescription.content = description.content;
+      } catch (error) {
+        console.warn("Judul video tidak dapat dimuat:", error);
+        document.title = fallbackTitle;
+      }
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const player = document.getElementById("videoPlayer");
+      const playButton = document.getElementById("centerPlayButton");
+      const loading = document.getElementById("playerLoading");
+
+      if (!player) return;
+
+      function hideLoading() {
+        if (!loading) return;
+
+        loading.classList.add("is-hidden");
+        loading.hidden = true;
+        loading.style.display = "none";
+      }
+
+      function updatePlayButton() {
+        if (!playButton) return;
+
+        const shouldHide = !player.paused || player.ended;
+
+        playButton.classList.toggle("is-hidden", shouldHide);
+
+        const label = player.paused ? "Play video" : "Pause video";
+
+        playButton.setAttribute("aria-label", label);
+        playButton.title = label;
+      }
+
+      async function togglePlayback() {
+        hideLoading();
+
+        try {
+          if (player.paused) {
+            await player.play();
+          } else {
+            player.pause();
+          }
+        } catch (error) {
+          console.error("Gagal memutar video:", error);
+
+          console.error("Informasi media:", {
+            src: player.currentSrc || player.src,
+            readyState: player.readyState,
+            networkState: player.networkState,
+            mediaError: player.error
+              ? {
+                  code: player.error.code,
+                  message: player.error.message
+                }
+              : null
+          });
+        }
+
+        updatePlayButton();
+      }
+
+      if (playButton) {
+        playButton.addEventListener("click", togglePlayback);
+      }
+
+      [
+        "loadedmetadata",
+        "loadeddata",
+        "canplay",
+        "play",
+        "playing"
+      ].forEach(eventName => {
+        player.addEventListener(eventName, hideLoading);
+      });
+
+      [
+        "play",
+        "playing",
+        "pause",
+        "ended"
+      ].forEach(eventName => {
+        player.addEventListener(eventName, updatePlayButton);
+      });
+
+      player.addEventListener("error", () => {
+        hideLoading();
+
+        console.error("HTML video error:", {
+          src: player.currentSrc || player.src,
+          code: player.error ? player.error.code : null,
+          message: player.error ? player.error.message : null
+        });
+      });
+
+      updatePlayButton();
+    })();
+  </script>
+
+  <script>
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+  </script>
+
+  <script type="text/javascript">
+    var _Hasync = _Hasync || [];
+
+    _Hasync.push([
+      "Histats.start",
+      "1,4425861,4,0,0,0,00010000"
+    ]);
+
+    _Hasync.push(["Histats.fasi", "1"]);
+    _Hasync.push(["Histats.track_hits", ""]);
+
+    (function() {
+      var hs = document.createElement("script");
+
+      hs.type = "text/javascript";
+      hs.async = true;
+      hs.src = "//s10.histats.com/js15_as.js";
+
+      (
+        document.getElementsByTagName("head")[0] ||
+        document.getElementsByTagName("body")[0]
+      ).appendChild(hs);
+    })();
+  </script>
+
+  <noscript>
+    <a href="/" target="_blank">
+      <img
+        src="//sstatic1.histats.com/0.gif?4425861&101"
+        alt=""
+        border="0"
+      >
+    </a>
+  </noscript>
+
+  <script>
+    document.addEventListener("contextmenu", function(event) {
+      event.preventDefault();
+    });
+
+    document.addEventListener("keydown", function(event) {
+      const key = (event.key || "").toLowerCase();
+
+      if (event.ctrlKey && key === "u") {
+        event.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
