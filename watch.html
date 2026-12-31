@@ -698,7 +698,7 @@
           return;
         }
 
-        const pageTitle = `${video.title} | Blackvids`;
+        const pageTitle = `${video.title} - Blackvids`;
         document.title = pageTitle;
 
         let description = document.querySelector('meta[name="description"]');
@@ -727,6 +727,28 @@
       } catch (error) {
         console.warn("Judul video tidak dapat dimuat:", error);
         document.title = fallbackTitle;
+      }
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const titleNode = document.querySelector("title");
+
+      function normalizeTitle() {
+        if (document.title.includes(" | ")) {
+          document.title = document.title.replace(/\s*\|\s*/g, " - ");
+        }
+      }
+
+      normalizeTitle();
+
+      if (titleNode) {
+        new MutationObserver(normalizeTitle).observe(titleNode, {
+          childList: true,
+          characterData: true,
+          subtree: true
+        });
       }
     })();
   </script>
