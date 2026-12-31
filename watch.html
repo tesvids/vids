@@ -281,6 +281,36 @@
       font-size: 12px;
     }
 
+    .video-toolbar {
+      display: none !important;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 9px 15px;
+      color: var(--bv-text);
+      background: var(--bv-surface);
+      border: 1px solid var(--bv-border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--bv-surface-hover);
+      border-color: #424653;
+    }
+
+    #likeBtn.liked,
+    #likeBtn.active {
+      color: #fb7185;
+      border-color: #6f3040;
+    }
+
     .ad-slot {
       margin: 26px 0;
     }
@@ -511,188 +541,4 @@
 
       .footer {
         width: calc(100% - 28px);
-        font-size: 12px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .spinner {
-        animation-duration: 1.5s;
-      }
-
-      .related-card,
-      .side-card,
-      .related-thumb,
-      .side-thumb,
-      .center-play-button {
-        transition: none;
-      }
-    }
-  </style>
-
-<script>(function(s){s.dataset.zone='12536750',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-</head>
-
-<body>
-  <div class="site-shell">
-
-    <header class="topbar">
-      <a class="brand" href="index.html" aria-label="Blackvids home">
-        <span class="brand-mark" id="brandMark">▷</span>
-        <span id="brandName">Blackvids</span>
-      </a>
-
-      <a class="back-link" href="index.html">← Browse videos</a>
-    </header>
-
-    <main class="watch-main watch-page">
-      <section class="player-section" aria-label="Video player">
-
-        <div class="player-frame player-box" id="playerFrame">
-          <video
-            id="videoPlayer"
-            referrerpolicy="no-referrer"
-            playsinline
-            controls
-            controlsList="nodownload noplaybackrate"
-            preload="metadata"
-            poster=""
-          ></video>
-
-          <button
-            id="centerPlayButton"
-            class="center-play-button"
-            type="button"
-            aria-label="Play video"
-            title="Play video"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7 4.5 20 12 7 19.5Z"></path>
-            </svg>
-          </button>
-
-          <div id="playerLoading" class="player-loading">
-            <div class="spinner"></div>
-          </div>
-        </div>
-
-        <section class="watch-details video-info">
-          <h1 id="videoTitle">Loading…</h1>
-
-          <p
-            id="videoViews"
-            class="watch-description"
-            hidden
-          ></p>
-
-          <div
-            id="videoCategories"
-            class="video-categories"
-            aria-label="Video categories"
-          ></div>
-        </section>
-
-        <div class="ad-slot" id="watchAd" hidden>
-          <a href="#" target="_blank" rel="sponsored noopener">
-            <span>Advertisement</span>
-          </a>
-        </div>
-
-        <section
-          class="related-section"
-          aria-labelledby="relatedHeading"
-        >
-          <h2
-            id="relatedHeading"
-            class="section-heading related-heading"
-          >
-            More Videos
-          </h2>
-
-          <div
-            id="relatedVideos"
-            class="video-grid related-grid"
-          ></div>
-        </section>
-      </section>
-
-      <aside
-        class="sidebar-section"
-        aria-labelledby="moreHeading"
-        hidden
-      >
-        <h2
-          id="moreHeading"
-          class="section-heading sidebar-heading"
-        >
-          More Videos
-        </h2>
-
-        <div
-          id="sidebarVideos"
-          class="video-grid related-grid sidebar-list"
-        ></div>
-      </aside>
-    </main>
-
-    <footer class="footer">
-      <span id="footerBrand">Blackvids</span>
-      <span>
-        © <span id="year"></span> All rights reserved.
-      </span>
-    </footer>
-  </div>
-
-  <template id="sidebarTemplate">
-    <a class="side-card">
-      <div class="side-thumb-box">
-        <img class="side-thumb" loading="lazy" alt="">
-        <span class="side-duration"></span>
-      </div>
-
-      <div class="side-meta">
-        <div class="side-title"></div>
-        <div class="side-views"></div>
-      </div>
-    </a>
-  </template>
-
-  <template id="relatedTemplate">
-    <a class="related-card">
-      <div class="related-thumb-box">
-        <img class="related-thumb" loading="lazy" alt="">
-        <span class="related-duration"></span>
-      </div>
-
-      <div class="related-meta">
-        <div class="related-title"></div>
-        <div class="related-views"></div>
-      </div>
-    </a>
-  </template>
-
-  <script src="assets/js/encoder.js"></script>
-  <script src="assets/js/loader.min.js"></script>
-  <script src="assets/js/watch.js"></script>
-
-  <script>
-    (() => {
-      const containers = [
-        document.getElementById("relatedVideos"),
-        document.getElementById("sidebarVideos")
-      ].filter(Boolean);
-
-      if (!containers.length) return;
-
-      function syncThumbFit(img) {
-        if (!img || !img.naturalWidth || !img.naturalHeight) return;
-        const isPortrait = img.naturalHeight > img.naturalWidth;
-        img.classList.toggle("is-portrait", isPortrait);
-      }
-
-      function scanThumbs(root) {
-        root.querySelectorAll("img").forEach(img => {
-          if (img.complete) {
-            syncThumbFit(img);
-          } else {
-            img.addEventListener("load", () => syncThumbFit
+        font-size
