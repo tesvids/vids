@@ -1,4 +1,3 @@
-
 /* =====================================================
    HYLOOKS v1.2
    Watch Page Controller - Newest Videos First
@@ -59,8 +58,8 @@ async function initWatchPage() {
         database = sortNewestFirst(json.videos || []);
 
         if (!database.length) {
-            titleEl.textContent = "No videos available";
-            loading.classList.add("hide");
+            if (titleEl) titleEl.textContent = "No videos available";
+            loading?.classList.add("hide");
             return;
         }
 
@@ -69,6 +68,7 @@ async function initWatchPage() {
             database[0];
 
         renderPlayer(currentVideo);
+
         // Ambil 32 video acak dalam satu pengacakan agar kedua bagian tidak tumpang tindih.
         // 16 pertama untuk sidebar, 16 berikutnya untuk Related Videos.
         const recommendations = chooseRandomVideos(
@@ -85,8 +85,8 @@ async function initWatchPage() {
 
     } catch (err) {
         console.error(err);
-        titleEl.textContent = "Failed to load video";
-        loading.classList.add("hide");
+        if (titleEl) titleEl.textContent = "Failed to load video";
+        loading?.classList.add("hide");
     }
 }
 
@@ -95,19 +95,18 @@ initWatchPage();
 /* ================= PLAYER ================= */
 
 function renderPlayer(video) {
-    titleEl.textContent = video.title;
-    viewsEl.textContent = `${video.views} Views`;
+    if (titleEl) titleEl.textContent = video.title;
+    if (viewsEl) viewsEl.textContent = `${video.views} Views`;
     renderVideoCategories(video);
-    player.poster = video.thumb;
+    if (player) {
+        player.poster = video.thumb;
+        const videoURL = HyLooksLoader.decode(video.video);
+        player.src = videoURL;
+        player.load();
+    }
 
-    loading.classList.remove("hide");
-
-    const videoURL = HyLooksLoader.decode(video.video);
-
-    player.src = videoURL;
-    player.load();
+    loading?.classList.remove("hide");
 }
-
 
 /* ================= VIDEO CATEGORIES ================= */
 
@@ -132,17 +131,35 @@ function renderVideoCategories(video) {
 
 /* ================= PLAYER EVENTS ================= */
 
-player.addEventListener("loadeddata", () => {
-    loading.classList.add("hide");
-});
+if (player) {
+    player.addEventListener("loadeddata", () => {
+        loading?.classList.add("hide");
+    });
 
-player.addEventListener("waiting", () => {
-    loading.classList.remove("hide");
-});
+    player.addEventListener("waiting", () => {
+        loading?.classList.remove("hide");
+    });
 
-player.addEventListener("playing", () => {
-    loading.classList.add("hide");
-});
+    player.addEventListener("playing", () => {
+        loading?.classList.add("hide");
+    });
+
+    player.addEventListener("ended", () => {
+        if (!currentVideo) return;
+
+        const index = database.findIndex(v => v.id === currentVideo.id);
+
+        if (index <= 0) return;
+
+        // Play the next older video in the newest-first list.
+        const next = database[index - 1];
+
+        if (next) {
+            window.location.href =
+                `watch.html?id=${encodeURIComponent(next.id)}`;
+        }
+    });
+}
 
 /* ================= RANDOM RECOMMENDATIONS ================= */
 
@@ -160,6 +177,7 @@ function chooseRandomVideos(videos, activeVideo, limit = RECOMMENDATION_COUNT) {
 }
 
 function renderSidebar(videos = []) {
+    if (!sidebar || !template) return;
     sidebar.innerHTML = "";
     const fragment = document.createDocumentFragment();
 
@@ -200,9 +218,11 @@ function renderRelatedVideos(videos = []) {
     relatedGrid.appendChild(fragment);
 }
 
-/* ================= LIKE ================= */
+/* ================= LIKE (HIDDEN / OPTIONAL) ================= */
 
 function loadLike() {
+    if (!currentVideo || !likeBtn || !likeCount) return;
+
     const key = `like_${currentVideo.id}`;
     const count = Number(localStorage.getItem(key) || 0);
 
@@ -215,86 +235,74 @@ function loadLike() {
     }
 }
 
-likeBtn.addEventListener("click", () => {
-    if (!currentVideo) return;
+if (likeBtn && likeCount) {
+    likeBtn.addEventListener("click", () => {
+        if (!currentVideo) return;
 
-    const key = `like_${currentVideo.id}`;
-    let count = Number(localStorage.getItem(key) || 0);
-    const liked = localStorage.getItem(`${key}_liked`);
+        const key = `like_${currentVideo.id}`;
+        let count = Number(localStorage.getItem(key) || 0);
+        const liked = localStorage.getItem(`${key}_liked`);
 
-    if (liked === "1") {
-        count--;
-        localStorage.removeItem(`${key}_liked`);
-        likeBtn.classList.remove("active");
-    } else {
-        count++;
-        localStorage.setItem(`${key}_liked`, "1");
-        likeBtn.classList.add("active");
-    }
+        if (liked === "1") {
+            count--;
+            localStorage.removeItem(`${key}_liked`);
+            likeBtn.classList.remove("active");
+        } else {
+            count++;
+            localStorage.setItem(`${key}_liked`, "1");
+            likeBtn.classList.add("active");
+        }
 
-    if (count < 0) count = 0;
+        if (count < 0) count = 0;
 
-    localStorage.setItem(key, count);
-    likeCount.textContent = count;
-});
+        localStorage.setItem(key, count);
+        likeCount.textContent = count;
+    });
+}
 
-/* ================= SHARE ================= */
+/* ================= SHARE (HIDDEN / OPTIONAL) ================= */
 
-shareBtn.addEventListener("click", async () => {
-    if (!currentVideo) return;
+if (shareBtn) {
+    shareBtn.addEventListener("click", async () => {
+        if (!currentVideo) return;
 
-    const url = window.location.href;
+        const url = window.location.href;
 
-    if (navigator.share) {
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: currentVideo.title,
+                    url: url
+                });
+            } catch (e) {}
+        } else {
+            try {
+                await navigator.clipboard.writeText(url);
+                shareBtn.textContent = "Copied!";
+
+                setTimeout(() => {
+                    shareBtn.textContent = "Share";
+                }, 1500);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+    });
+}
+
+/* ================= COPY (HIDDEN / OPTIONAL) ================= */
+
+if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
         try {
-            await navigator.share({
-                title: currentVideo.title,
-                url: url
-            });
-        } catch (e) {}
-    } else {
-        try {
-            await navigator.clipboard.writeText(url);
-            shareBtn.textContent = "Copied!";
+            await navigator.clipboard.writeText(window.location.href);
+            copyBtn.textContent = "Copied!";
 
             setTimeout(() => {
-                shareBtn.textContent = "Share";
+                copyBtn.textContent = "Copy Link";
             }, 1500);
         } catch (e) {
             console.error(e);
         }
-    }
-});
-
-/* ================= COPY ================= */
-
-copyBtn.addEventListener("click", async () => {
-    try {
-        await navigator.clipboard.writeText(window.location.href);
-        copyBtn.textContent = "Copied!";
-
-        setTimeout(() => {
-            copyBtn.textContent = "Copy Link";
-        }, 1500);
-    } catch (e) {
-        console.error(e);
-    }
-});
-
-/* ================= AUTOPLAY NEXT ================= */
-
-player.addEventListener("ended", () => {
-    if (!currentVideo) return;
-
-    const index = database.findIndex(v => v.id === currentVideo.id);
-
-    if (index <= 0) return;
-
-    // Play the next older video in the newest-first list.
-    const next = database[index - 1];
-
-    if (next) {
-        window.location.href =
-            `watch.html?id=${encodeURIComponent(next.id)}`;
-    }
-});
+    });
+}
