@@ -1,1 +1,1 @@
-window.HYLOOKS_CMS_API = "https://buddiefun.celosiarae26.workers.dev";
+window.HYLOOKS_CMS_API = "https://worksdev.beilatores974.workers.dev/";
